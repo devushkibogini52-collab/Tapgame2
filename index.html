@@ -1,10 +1,11 @@
+
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffe6f0">
-<title>Тапалка Коллекция</title>
+<title>Tap Collection</title>
 
 <style>
 :root {
@@ -35,7 +36,8 @@ body.t3 {
 body.t4 {
   --bg1:#1a1226;--bg2:#2b193d;
   --ac:#ec4899;--ac2:#f472b6;
-  --tx:#f9a8d4;--cd:rgba(43,25,61,.92);
+  --tx:#f9a8d4;
+  --cd:rgba(43,25,61,.92);
   --md:#261636;
 }
 
@@ -51,7 +53,7 @@ body.t4 {
 body {
   font-family:Arial,sans-serif;
   background:linear-gradient(135deg,var(--bg1),var(--bg2));
-  min-height:100dvh;
+  width:100%;
   height:100dvh;
   overflow:hidden;
   display:flex;
@@ -95,7 +97,6 @@ button { font-family:inherit; }
   justify-content:center;
   align-items:center;
   box-shadow:0 4px 12px rgba(0,0,0,.12);
-  pointer-events:auto;
   touch-action:manipulation;
 }
 
@@ -442,7 +443,6 @@ button { font-family:inherit; }
   .pw { margin-bottom:6px; }
   .act { margin-top:8px; }
 }
-
 </style>
 </head>
 
@@ -460,40 +460,40 @@ button { font-family:inherit; }
   <img class="cov"
        src="file_00000000694c81f4938245a4c06d0413.png"
        alt="Cover">
-  <button class="sbtn" onclick="startGame()">Начать игру</button>
+  <button class="sbtn" onclick="startGame()">Start Game</button>
 </div>
 
 <div id="game">
 
   <div class="stats">
-    <div class="cnt">Тапов: <span id="sc">0</span> ✨</div>
-    <div class="cnt" id="pwr-tag">+1 / тап</div>
+    <div class="cnt">Taps: <span id="sc">0</span> ✨</div>
+    <div class="cnt" id="pwr-tag">+1 / tap</div>
   </div>
 
   <div class="pw">
-    <div class="pt" id="pt">До нового фото: 0 / 250 🎁</div>
+    <div class="pt" id="pt">Next Photo: 0 / 250 🎁</div>
     <div class="pb"><div class="pf" id="pf"></div></div>
   </div>
 
   <div class="pw">
-    <div class="pt" id="et">Энергия: 500 / 500 ⚡</div>
+    <div class="pt" id="et">Energy: 500 / 500 ⚡</div>
     <div class="pb"><div class="pf en" id="ef"></div></div>
   </div>
 
   <div class="pbox" id="bx">
     <img id="mimg" src="IMG_20261206_195406.png" alt="Tap">
-    <div class="badge" id="bdg">Старт</div>
+    <div class="badge" id="bdg">Starter</div>
   </div>
 
   <div class="act">
-    <button class="abtn" onclick="bonus(10,'🌸','Цветочек! 🌸')">
-      🌸 Цветочек (+10)
+    <button class="abtn" onclick="bonus(10,'🌸','Flower! 🌸')">
+      🌸 Flower (+10)
     </button>
-    <button class="abtn" onclick="bonus(25,'🍓','Вкусняшка! 🍓')">
-      🍓 Вкусняшка (+25)
+    <button class="abtn" onclick="bonus(25,'🍓','Sweet treat! 🍓')">
+      🍓 Treat (+25)
     </button>
     <button class="abtn" id="ebtn" onclick="fillEnergy()">
-      ⚡ Энергия
+      ⚡ Energy
     </button>
   </div>
 
@@ -502,35 +502,37 @@ button { font-family:inherit; }
 <div id="mod">
   <div class="mbox">
     <button class="cls" onclick="closeCol()">✕</button>
-    <div class="mt" id="col-t">Коллекция</div>
-    <div class="chances">Шансы: 🔵 60% | 🟣 30% | 🟡 10%</div>
+    <div class="mt" id="col-t">Collection</div>
+    <div class="chances">
+      Drop Rates: 🔵 Rare 60% | 🟣 Epic 30% | 🟡 Legendary 10%
+    </div>
     <div class="grd" id="gd"></div>
   </div>
 </div>
 
 <div id="pop">
   <div class="mbox">
-    <div class="mt" id="pop-t">Новое фото! 🎉</div>
+    <div class="mt" id="pop-t">New Photo! 🎉</div>
     <div class="pop-img">
       <img id="pop-i" src="" alt="Drop">
     </div>
     <div class="pt" id="pop-d" style="margin-bottom:12px"></div>
     <button class="sbtn" style="font-size:16px;padding:10px 28px"
-            onclick="closePop()">Супер! 💖</button>
+            onclick="closePop()">Awesome! 💖</button>
   </div>
 </div>
 
 <script>
 "use strict";
 
-/* ФОТОГРАФИИ */
+/* PHOTO COLLECTION */
 
 const basePic = {
   id:0,
   s:"IMG_20261206_195406.png",
   r:"base",
   p:1,
-  n:"Старт",
+  n:"Starter",
   ch:""
 };
 
@@ -540,26 +542,89 @@ const cards = [
     s:"IMG_20261206_195421.jpg",
     r:"rare",
     p:2,
-    n:"Редкая 🔵",
+    n:"Rare Photo 1",
     ch:"60%"
   },
   {
     id:2,
     s:"IMG_20261206_195258.jpg",
     r:"rare",
-    p:3,
-    n:"Редкая 🔵",
+    p:2,
+    n:"Rare Photo 2",
     ch:"60%"
+  },
+  {
+    id:3,
+    s:"file_000000007e2c81f48e0c06d725e3af4e.png",
+    r:"rare",
+    p:2,
+    n:"Rare Photo 3",
+    ch:"60%"
+  },
+  {
+    id:4,
+    s:"IMG_20261206_195346.png",
+    r:"rare",
+    p:2,
+    n:"Rare Photo 4",
+    ch:"60%"
+  },
+  {
+    id:5,
+    s:"IMG_20261206_195325.png",
+    r:"rare",
+    p:2,
+    n:"Rare Photo 5",
+    ch:"60%"
+  },
+  {
+    id:6,
+    s:"IMG_20261129_221735.jpg",
+    r:"epic",
+    p:3,
+    n:"Epic Photo 1",
+    ch:"30%"
+  },
+  {
+    id:7,
+    s:"Screenshot_2026-11-29-22-06-42-732_com.miui.gallery.jpg",
+    r:"epic",
+    p:3,
+    n:"Epic Photo 2",
+    ch:"30%"
+  },
+  {
+    id:8,
+    s:"IMG_20261206_195436.jpg",
+    r:"epic",
+    p:3,
+    n:"Epic Photo 3",
+    ch:"30%"
+  },
+  {
+    id:9,
+    s:"file_00000000934c8243ac9c62c840f5fe41.png",
+    r:"leg",
+    p:5,
+    n:"Legendary Photo 1",
+    ch:"10%"
+  },
+  {
+    id:10,
+    s:"551b32a0c25c4d7a9571f672fd8ea660.webp",
+    r:"leg",
+    p:5,
+    n:"Legendary Photo 2",
+    ch:"10%"
   }
 ];
 
-/* СОСТОЯНИЕ */
+/* GAME STATE */
 
 const $ = id => document.getElementById(id);
 
 let score = 0;
 let en = 500;
-let enCd = 0;
 let selId = 0;
 let unl = [];
 let theme = 0;
@@ -568,6 +633,8 @@ let lastTap = 0;
 let fever = false;
 let progress = 0;
 let started = false;
+let energyCooldown = 0;
+let feverTimer = null;
 
 const DROP_LIMIT = 250;
 
@@ -578,14 +645,14 @@ const gd = $("gd");
 const ebtn = $("ebtn");
 
 const phrases = [
-  "Молодец! 💖",
-  "Умничка! ✨",
-  "Супер! 🌸",
-  "Ещё! 💕",
-  "Мило! 🎀"
+  "Amazing! 💖",
+  "Great job! ✨",
+  "So cute! 🌸",
+  "Keep going! 💕",
+  "Wonderful! 🎀"
 ];
 
-/* СОХРАНЕНИЕ */
+/* SAVE AND LOAD */
 
 function save() {
   const data = {
@@ -598,9 +665,12 @@ function save() {
   };
 
   try {
-    localStorage.setItem("tapCollectionSave",JSON.stringify(data));
+    localStorage.setItem(
+      "tapCollectionSave",
+      JSON.stringify(data)
+    );
   } catch(e) {
-    console.warn("Не удалось сохранить игру",e);
+    console.warn("Save failed",e);
   }
 }
 
@@ -621,7 +691,9 @@ function load() {
       progress = Math.max(0,data.progress);
 
     if (Array.isArray(data.unl))
-      unl = data.unl.filter(id => cards.some(c => c.id === id));
+      unl = data.unl.filter(id =>
+        cards.some(c => c.id === id)
+      );
 
     if (typeof data.selId === "number")
       selId = data.selId;
@@ -631,14 +703,12 @@ function load() {
     if (typeof data.theme === "number")
       theme = Math.max(0,Math.min(4,data.theme));
 
-    applyTheme();
-
   } catch(e) {
-    console.warn("Ошибка загрузки сохранения",e);
+    console.warn("Load failed",e);
   }
 }
 
-/* ТЕМЫ */
+/* THEMES */
 
 function applyTheme() {
   document.body.classList.remove("t1","t2","t3","t4");
@@ -654,7 +724,7 @@ function nextTheme() {
   save();
 }
 
-/* ИГРА */
+/* START SCREEN */
 
 function startGame() {
   started = true;
@@ -665,6 +735,8 @@ function startGame() {
 function openHome() {
   $("start").classList.remove("hid");
 }
+
+/* ACTIVE PHOTO */
 
 function getCard(id) {
   if (id === 0) return basePic;
@@ -690,25 +762,30 @@ function applyActive() {
   updUI();
 }
 
-/* ИНТЕРФЕЙС */
+/* UI */
 
 function updUI() {
-  $("sc").textContent = Math.floor(score).toLocaleString("ru-RU");
+  $("sc").textContent =
+    Math.floor(score).toLocaleString("en-US");
 
   $("pt").textContent =
-    "До нового фото: " + progress + " / " + DROP_LIMIT + " 🎁";
+    "Next Photo: " + Math.floor(progress) +
+    " / " + DROP_LIMIT + " 🎁";
 
   $("pf").style.width =
     Math.min(100,progress / DROP_LIMIT * 100) + "%";
 
-  $("et").textContent = "Энергия: " + en + " / 500 ⚡";
+  $("et").textContent =
+    "Energy: " + en + " / 500 ⚡";
+
   $("ef").style.width = (en / 500 * 100) + "%";
 
-  $("pwr-tag").textContent = "+" + getActive().p +
-    (fever ? " x2 / тап 🔥" : " / тап");
+  $("pwr-tag").textContent =
+    "+" + getActive().p +
+    (fever ? " x2 / tap 🔥" : " / tap");
 }
 
-/* ЭФФЕКТЫ */
+/* FLOATING EFFECTS */
 
 function spw(cls,x,y,txt) {
   const e = document.createElement("div");
@@ -723,7 +800,7 @@ function spw(cls,x,y,txt) {
   setTimeout(() => e.remove(),1000);
 }
 
-/* ОЧКИ И ФОТО */
+/* POINTS AND DROPS */
 
 function addPoints(pts,x,y) {
   score += pts;
@@ -740,28 +817,58 @@ function addPoints(pts,x,y) {
   save();
 }
 
+/* WEIGHTED DROP SYSTEM */
+
 function dropPhoto() {
   const locked = cards.filter(c => !unl.includes(c.id));
 
   if (!locked.length) {
-    spw("phr",window.innerWidth / 2 - 60,100,"Коллекция собрана! 👑");
     progress = 0;
+    spw(
+      "phr",
+      window.innerWidth / 2 - 75,
+      100,
+      "Collection Complete! 👑"
+    );
+    save();
     return;
   }
 
-  // Шанс выбирается из доступных фотографий.
-  const available = locked.filter(c => c.r === "rare");
-  const pool = available.length ? available : locked;
+  const rarityRoll = Math.random() * 100;
+
+  let rarity;
+
+  if (rarityRoll < 60) {
+    rarity = "rare";
+  } else if (rarityRoll < 90) {
+    rarity = "epic";
+  } else {
+    rarity = "leg";
+  }
+
+  let pool = locked.filter(c => c.r === rarity);
+
+  // If the rolled rarity is already complete,
+  // choose from remaining photos instead.
+  if (!pool.length) {
+    pool = locked;
+  }
 
   const c = pool[Math.floor(Math.random() * pool.length)];
 
   unl.push(c.id);
+
   save();
   renderGrid();
 
-  $("pop-t").textContent = "Новое фото! 🎉";
+  $("pop-t").textContent =
+    c.r === "leg" ? "LEGENDARY DROP! 👑" :
+    c.r === "epic" ? "EPIC DROP! 💜" :
+    "NEW PHOTO! 🎉";
+
   $("pop-i").src = c.s;
-  $("pop-d").textContent = c.n + " — теперь в твоей коллекции!";
+  $("pop-d").textContent =
+    c.n + " has been added to your collection!";
 
   pop.classList.add("open");
 }
@@ -770,14 +877,15 @@ function closePop() {
   pop.classList.remove("open");
 }
 
-/* ТАПЫ */
+/* TAPPING */
 
 function doTap(x,y) {
-  if (!started || mod.classList.contains("open") ||
+  if (!started ||
+      mod.classList.contains("open") ||
       pop.classList.contains("open")) return;
 
   if (en <= 0) {
-    spw("phr",x - 45,y - 30,"Нет энергии ⚡");
+    spw("phr",x - 45,y - 30,"No Energy ⚡");
     return;
   }
 
@@ -794,7 +902,9 @@ function doTap(x,y) {
 
       spw("phr",x - 55,y - 50,"FEVER x2! 🔥");
 
-      setTimeout(() => {
+      clearTimeout(feverTimer);
+
+      feverTimer = setTimeout(() => {
         fever = false;
         combo = 0;
         bx.classList.remove("fever");
@@ -830,10 +940,11 @@ function doTap(x,y) {
   addPoints(pts,x,y);
 }
 
-/* БОНУСЫ */
+/* BONUS BUTTONS */
 
 function bonus(pts,em,txt) {
-  if (!started || mod.classList.contains("open") ||
+  if (!started ||
+      mod.classList.contains("open") ||
       pop.classList.contains("open")) return;
 
   const r = bx.getBoundingClientRect();
@@ -857,13 +968,13 @@ function bonus(pts,em,txt) {
   addPoints(pts,cx,cy);
 }
 
-/* ЭНЕРГИЯ */
+/* ENERGY */
 
 function fillEnergy() {
-  if (enCd > 0) return;
+  if (energyCooldown > 0) return;
 
   en = 500;
-  enCd = 30;
+  energyCooldown = 30;
 
   updUI();
   save();
@@ -871,19 +982,21 @@ function fillEnergy() {
   ebtn.disabled = true;
 
   const timer = setInterval(() => {
-    enCd--;
+    energyCooldown--;
 
     ebtn.textContent =
-      enCd > 0 ? "⏳ " + enCd + "с" : "⚡ Энергия";
+      energyCooldown > 0
+      ? "⏳ " + energyCooldown + "s"
+      : "⚡ Energy";
 
-    if (enCd <= 0) {
+    if (energyCooldown <= 0) {
       clearInterval(timer);
       ebtn.disabled = false;
     }
   },1000);
 }
 
-/* ВОССТАНОВЛЕНИЕ ЭНЕРГИИ */
+/* PASSIVE ENERGY REGENERATION */
 
 setInterval(() => {
   if (en < 500) {
@@ -893,7 +1006,7 @@ setInterval(() => {
   }
 },1000);
 
-/* КОЛЛЕКЦИЯ */
+/* COLLECTION */
 
 function openCol() {
   renderGrid();
@@ -908,7 +1021,7 @@ function renderGrid() {
   const all = [basePic,...cards];
 
   $("col-t").textContent =
-    "Коллекция: " + (unl.length + 1) +
+    "Collection: " + (unl.length + 1) +
     " / " + all.length + " 💖";
 
   gd.innerHTML = "";
@@ -957,7 +1070,7 @@ function renderGrid() {
   });
 }
 
-/* МОБИЛЬНОЕ УПРАВЛЕНИЕ */
+/* MOBILE TOUCH SUPPORT */
 
 bx.addEventListener("pointerdown",e => {
   if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -966,7 +1079,7 @@ bx.addEventListener("pointerdown",e => {
   doTap(e.clientX,e.clientY);
 });
 
-/* ЗАКРЫТИЕ ОКОН */
+/* CLOSE MODALS */
 
 mod.addEventListener("click",e => {
   if (e.target === mod) closeCol();
@@ -976,10 +1089,12 @@ pop.addEventListener("click",e => {
   if (e.target === pop) closePop();
 });
 
-/* ЗАПУСК */
+/* INITIALIZATION */
 
 load();
+applyTheme();
 applyActive();
+renderGrid();
 updUI();
 
 </script>
