@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffe6f0">
+<title>Тапалка Коллекция</title>
+
+<style>
+:root {
+  --bg1:#ffe6f0;
+  --bg2:#ffd1e3;
+  --ac:#ff69b4;
+  --ac2:#ff85c0;
+  --tx:#d63384;
+  --cd:rgba(255,255,255,.92);
+  --md:#fff0f6;
+}
+
+body.t1 {
+  --bg1:#f3e8ff;--bg2:#e2c6ff;
+  --ac:#a855f7;--ac2:#c084fc;
+  --tx:#7e22ce;--md:#f8f0ff;
+}
+body.t2 {
+  --bg1:#fff0e5;--bg2:#ffd8be;
+  --ac:#fb7185;--ac2:#fda4af;
+  --tx:#e11d48;--md:#fff5ee;
+}
+body.t3 {
+  --bg1:#e6fff5;--bg2:#c2f5e1;
+  --ac:#10b981;--ac2:#34d399;
+  --tx:#047857;--md:#f0fdf8;
+}
+body.t4 {
+  --bg1:#1a1226;--bg2:#2b193d;
+  --ac:#ec4899;--ac2:#f472b6;
+  --tx:#f9a8d4;--cd:rgba(43,25,61,.92);
+  --md:#261636;
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body {
+  font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,var(--bg1),var(--bg2));
+  min-height:100dvh;
+  height:100dvh;
+  overflow:hidden;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  transition:background .3s;
+  padding:
+    env(safe-area-inset-top)
+    10px
+    env(safe-area-inset-bottom);
+}
+
+button { font-family:inherit; }
+
+.top {
+  position:fixed;
+  top:calc(10px + env(safe-area-inset-top));
+  left:12px;
+  right:12px;
+  display:flex;
+  justify-content:space-between;
+  z-index:20;
+  pointer-events:none;
+}
+
+.grp {
+  display:flex;
+  gap:8px;
+  pointer-events:auto;
+}
+
+.ibtn {
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  background:var(--cd);
+  border:2px solid var(--ac2);
+  font-size:19px;
+  cursor:pointer;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  box-shadow:0 4px 12px rgba(0,0,0,.12);
+  pointer-events:auto;
+  touch-action:manipulation;
+}
+
+.ibtn:active { transform:scale(.9); }
+
+#start {
+  position:fixed;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  background:linear-gradient(180deg,var(--bg1),var(--bg2));
+  z-index:40;
+}
+
+#start.hid { display:none; }
+
+.cov {
+  width:min(86%,340px);
+  max-height:50dvh;
+  border-radius:24px;
+  border:4px solid white;
+  box-shadow:0 12px 30px rgba(255,105,180,.35);
+  margin-bottom:24px;
+  object-fit:cover;
+}
+
+.sbtn {
+  background:linear-gradient(45deg,var(--ac),var(--ac2));
+  color:white;
+  font-size:20px;
+  font-weight:bold;
+  padding:14px 32px;
+  border:3px solid white;
+  border-radius:50px;
+  box-shadow:0 8px 20px rgba(255,105,180,.4);
+  cursor:pointer;
+  touch-action:manipulation;
+}
+
+#game {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  max-height:100%;
+  padding:65px 10px 15px;
+}
+
+.stats {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  margin-bottom:10px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+
+.cnt {
+  background:var(--cd);
+  color:var(--tx);
+  font-size:15px;
+  font-weight:bold;
+  padding:8px 14px;
+  border-radius:20px;
+  box-shadow:0 4px 10px rgba(0,0,0,.08);
+}
+
+.pw {
+  width:min(76vw,280px);
+  margin-bottom:10px;
+  text-align:center;
+}
+
+.pt {
+  font-size:12px;
+  font-weight:bold;
+  color:var(--tx);
+  margin-bottom:5px;
+}
+
+.pb {
+  width:100%;
+  height:9px;
+  background:rgba(255,255,255,.65);
+  border-radius:10px;
+  overflow:hidden;
+  border:1px solid var(--ac2);
+}
+
+.pf {
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--ac),var(--ac2));
+  transition:width .2s;
+}
+
+.pf.en {
+  background:linear-gradient(90deg,#f59e0b,#fbbf24);
+}
+
+.pbox {
+  position:relative;
+  width:min(66vw,250px);
+  height:min(66vw,250px);
+  flex-shrink:0;
+  border-radius:26px;
+  overflow:hidden;
+  border:4px solid white;
+  box-shadow:0 10px 28px rgba(0,0,0,.15);
+  touch-action:none;
+  cursor:pointer;
+  transition:transform .1s,box-shadow .2s;
+}
+
+.pbox.tap { transform:scale(.94); }
+
+.pbox.r-rare {
+  border-color:#3b82f6;
+  box-shadow:0 0 22px rgba(59,130,246,.55);
+}
+.pbox.r-epic {
+  border-color:#a855f7;
+  box-shadow:0 0 24px rgba(168,85,247,.65);
+}
+.pbox.r-leg {
+  border-color:#eab308;
+  box-shadow:0 0 28px rgba(234,179,8,.8);
+}
+.pbox.fever {
+  border-color:#ef4444!important;
+  box-shadow:0 0 32px #f97316!important;
+}
+
+.pbox img,.crd img,.pop-img img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  pointer-events:none;
+}
+
+.badge {
+  position:absolute;
+  top:8px;
+  right:8px;
+  background:rgba(0,0,0,.65);
+  color:white;
+  font-size:11px;
+  font-weight:bold;
+  padding:4px 9px;
+  border-radius:12px;
+}
+
+.act {
+  display:flex;
+  gap:7px;
+  margin-top:14px;
+  flex-wrap:wrap;
+  justify-content:center;
+  max-width:340px;
+}
+
+.abtn {
+  background:var(--cd);
+  color:var(--tx);
+  border:2px solid var(--ac2);
+  border-radius:16px;
+  padding:10px 12px;
+  font-size:12px;
+  font-weight:bold;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+
+.abtn:active { transform:scale(.93); }
+.abtn:disabled { opacity:.5; }
+
+#mod,#pop {
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.55);
+  backdrop-filter:blur(4px);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  padding:14px;
+  z-index:50;
+}
+
+#mod.open,#pop.open { display:flex; }
+
+.mbox {
+  background:var(--md);
+  border:3px solid white;
+  border-radius:26px;
+  padding:18px;
+  width:100%;
+  max-width:370px;
+  box-shadow:0 15px 40px rgba(0,0,0,.3);
+  text-align:center;
+  position:relative;
+  max-height:85dvh;
+  overflow-y:auto;
+}
+
+.mt {
+  color:var(--tx);
+  font-size:18px;
+  font-weight:bold;
+  margin-bottom:12px;
+  padding-right:25px;
+}
+
+.chances {
+  background:var(--cd);
+  color:var(--tx);
+  font-size:11px;
+  font-weight:bold;
+  padding:6px;
+  border-radius:12px;
+  margin-bottom:12px;
+  border:1px solid var(--ac2);
+}
+
+.cls {
+  position:absolute;
+  top:12px;
+  right:12px;
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  border:none;
+  background:var(--cd);
+  color:var(--tx);
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.grd {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+}
+
+.crd {
+  position:relative;
+  aspect-ratio:1;
+  border-radius:14px;
+  overflow:hidden;
+  border:3px solid white;
+  background:var(--cd);
+  cursor:pointer;
+}
+
+.crd.sel {
+  transform:scale(1.04);
+  box-shadow:0 0 12px var(--ac);
+}
+
+.crd.rare { border-color:#3b82f6; }
+.crd.epic { border-color:#a855f7; }
+.crd.leg { border-color:#eab308; }
+
+.crd.lck img {
+  filter:blur(8px) brightness(.6);
+}
+
+.lck-ov {
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  color:white;
+  font-weight:bold;
+  font-size:10px;
+  text-shadow:0 1px 4px black;
+  white-space:pre-line;
+}
+
+.rtag {
+  position:absolute;
+  bottom:3px;
+  left:3px;
+  right:3px;
+  font-size:9px;
+  font-weight:bold;
+  color:white;
+  border-radius:6px;
+  padding:3px 0;
+  background:rgba(0,0,0,.6);
+}
+
+.pop-img {
+  width:180px;
+  height:180px;
+  max-width:65vw;
+  max-height:65vw;
+  margin:10px auto;
+  border-radius:20px;
+  overflow:hidden;
+  border:4px solid white;
+}
+
+.prt,.phr {
+  position:fixed;
+  pointer-events:none;
+  animation:up 1s ease-out forwards;
+  z-index:65;
+}
+
+.prt {
+  font-size:20px;
+  font-weight:bold;
+  color:var(--tx);
+  text-shadow:0 1px 4px white;
+}
+
+.phr {
+  background:var(--cd);
+  color:var(--tx);
+  font-size:14px;
+  font-weight:bold;
+  padding:5px 12px;
+  border-radius:12px;
+  white-space:nowrap;
+}
+
+@keyframes up {
+  0% { opacity:1;transform:translateY(0) scale(1); }
+  100% { opacity:0;transform:translateY(-75px) scale(1.25); }
+}
+
+@media(max-height:650px) {
+  #game { padding-top:55px; }
+  .pbox {
+    width:min(53vw,190px);
+    height:min(53vw,190px);
+  }
+  .pw { margin-bottom:6px; }
+  .act { margin-top:8px; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="top">
+  <div class="grp">
+    <button class="ibtn" onclick="openHome()">🏠</button>
+    <button class="ibtn" onclick="openCol()">🎀</button>
+  </div>
+  <button class="ibtn" onclick="nextTheme()">🎨</button>
+</div>
+
+<div id="start">
+  <img class="cov"
+       src="file_00000000694c81f4938245a4c06d0413.png"
+       alt="Cover">
+  <button class="sbtn" onclick="startGame()">Начать игру</button>
+</div>
+
+<div id="game">
+
+  <div class="stats">
+    <div class="cnt">Тапов: <span id="sc">0</span> ✨</div>
+    <div class="cnt" id="pwr-tag">+1 / тап</div>
+  </div>
+
+  <div class="pw">
+    <div class="pt" id="pt">До нового фото: 0 / 250 🎁</div>
+    <div class="pb"><div class="pf" id="pf"></div></div>
+  </div>
+
+  <div class="pw">
+    <div class="pt" id="et">Энергия: 500 / 500 ⚡</div>
+    <div class="pb"><div class="pf en" id="ef"></div></div>
+  </div>
+
+  <div class="pbox" id="bx">
+    <img id="mimg" src="IMG_20261206_195406.png" alt="Tap">
+    <div class="badge" id="bdg">Старт</div>
+  </div>
+
+  <div class="act">
+    <button class="abtn" onclick="bonus(10,'🌸','Цветочек! 🌸')">
+      🌸 Цветочек (+10)
+    </button>
+    <button class="abtn" onclick="bonus(25,'🍓','Вкусняшка! 🍓')">
+      🍓 Вкусняшка (+25)
+    </button>
+    <button class="abtn" id="ebtn" onclick="fillEnergy()">
+      ⚡ Энергия
+    </button>
+  </div>
+
+</div>
+
+<div id="mod">
+  <div class="mbox">
+    <button class="cls" onclick="closeCol()">✕</button>
+    <div class="mt" id="col-t">Коллекция</div>
+    <div class="chances">Шансы: 🔵 60% | 🟣 30% | 🟡 10%</div>
+    <div class="grd" id="gd"></div>
+  </div>
+</div>
+
+<div id="pop">
+  <div class="mbox">
+    <div class="mt" id="pop-t">Новое фото! 🎉</div>
+    <div class="pop-img">
+      <img id="pop-i" src="" alt="Drop">
+    </div>
+    <div class="pt" id="pop-d" style="margin-bottom:12px"></div>
+    <button class="sbtn" style="font-size:16px;padding:10px 28px"
+            onclick="closePop()">Супер! 💖</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ФОТОГРАФИИ */
+
+const basePic = {
+  id:0,
+  s:"IMG_20261206_195406.png",
+  r:"base",
+  p:1,
+  n:"Старт",
+  ch:""
+};
+
+const cards = [
+  {
+    id:1,
+    s:"IMG_20261206_195421.jpg",
+    r:"rare",
+    p:2,
+    n:"Редкая 🔵",
+    ch:"60%"
+  },
+  {
+    id:2,
+    s:"IMG_20261206_195258.jpg",
+    r:"rare",
+    p:3,
+    n:"Редкая 🔵",
+    ch:"60%"
+  }
+];
+
+/* СОСТОЯНИЕ */
+
+const $ = id => document.getElementById(id);
+
+let score = 0;
+let en = 500;
+let enCd = 0;
+let selId = 0;
+let unl = [];
+let theme = 0;
+let combo = 0;
+let lastTap = 0;
+let fever = false;
+let progress = 0;
+let started = false;
+
+const DROP_LIMIT = 250;
+
+const bx = $("bx");
+const mod = $("mod");
+const pop = $("pop");
+const gd = $("gd");
+const ebtn = $("ebtn");
+
+const phrases = [
+  "Молодец! 💖",
+  "Умничка! ✨",
+  "Супер! 🌸",
+  "Ещё! 💕",
+  "Мило! 🎀"
+];
+
+/* СОХРАНЕНИЕ */
+
+function save() {
+  const data = {
+    score,
+    en,
+    selId,
+    unl,
+    theme,
+    progress
+  };
+
+  try {
+    localStorage.setItem("tapCollectionSave",JSON.stringify(data));
+  } catch(e) {
+    console.warn("Не удалось сохранить игру",e);
+  }
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem("tapCollectionSave");
+    if (!raw) return;
+
+    const data = JSON.parse(raw);
+
+    if (typeof data.score === "number")
+      score = Math.max(0,data.score);
+
+    if (typeof data.en === "number")
+      en = Math.max(0,Math.min(500,data.en));
+
+    if (typeof data.progress === "number")
+      progress = Math.max(0,data.progress);
+
+    if (Array.isArray(data.unl))
+      unl = data.unl.filter(id => cards.some(c => c.id === id));
+
+    if (typeof data.selId === "number")
+      selId = data.selId;
+
+    if (!getCard(selId)) selId = 0;
+
+    if (typeof data.theme === "number")
+      theme = Math.max(0,Math.min(4,data.theme));
+
+    applyTheme();
+
+  } catch(e) {
+    console.warn("Ошибка загрузки сохранения",e);
+  }
+}
+
+/* ТЕМЫ */
+
+function applyTheme() {
+  document.body.classList.remove("t1","t2","t3","t4");
+
+  if (theme > 0) {
+    document.body.classList.add("t" + theme);
+  }
+}
+
+function nextTheme() {
+  theme = (theme + 1) % 5;
+  applyTheme();
+  save();
+}
+
+/* ИГРА */
+
+function startGame() {
+  started = true;
+  $("start").classList.add("hid");
+  updUI();
+}
+
+function openHome() {
+  $("start").classList.remove("hid");
+}
+
+function getCard(id) {
+  if (id === 0) return basePic;
+  return cards.find(c => c.id === id);
+}
+
+function getActive() {
+  return getCard(selId) || basePic;
+}
+
+function applyActive() {
+  const c = getActive();
+
+  $("mimg").src = c.s;
+  $("bdg").textContent = c.n;
+
+  bx.classList.remove("r-rare","r-epic","r-leg");
+
+  if (c.r !== "base") {
+    bx.classList.add("r-" + c.r);
+  }
+
+  updUI();
+}
+
+/* ИНТЕРФЕЙС */
+
+function updUI() {
+  $("sc").textContent = Math.floor(score).toLocaleString("ru-RU");
+
+  $("pt").textContent =
+    "До нового фото: " + progress + " / " + DROP_LIMIT + " 🎁";
+
+  $("pf").style.width =
+    Math.min(100,progress / DROP_LIMIT * 100) + "%";
+
+  $("et").textContent = "Энергия: " + en + " / 500 ⚡";
+  $("ef").style.width = (en / 500 * 100) + "%";
+
+  $("pwr-tag").textContent = "+" + getActive().p +
+    (fever ? " x2 / тап 🔥" : " / тап");
+}
+
+/* ЭФФЕКТЫ */
+
+function spw(cls,x,y,txt) {
+  const e = document.createElement("div");
+
+  e.className = cls;
+  e.textContent = txt;
+  e.style.left = x + "px";
+  e.style.top = y + "px";
+
+  document.body.appendChild(e);
+
+  setTimeout(() => e.remove(),1000);
+}
+
+/* ОЧКИ И ФОТО */
+
+function addPoints(pts,x,y) {
+  score += pts;
+  progress += pts;
+
+  spw("prt",x,y,"+" + pts);
+
+  while (progress >= DROP_LIMIT) {
+    progress -= DROP_LIMIT;
+    dropPhoto();
+  }
+
+  updUI();
+  save();
+}
+
+function dropPhoto() {
+  const locked = cards.filter(c => !unl.includes(c.id));
+
+  if (!locked.length) {
+    spw("phr",window.innerWidth / 2 - 60,100,"Коллекция собрана! 👑");
+    progress = 0;
+    return;
+  }
+
+  // Шанс выбирается из доступных фотографий.
+  const available = locked.filter(c => c.r === "rare");
+  const pool = available.length ? available : locked;
+
+  const c = pool[Math.floor(Math.random() * pool.length)];
+
+  unl.push(c.id);
+  save();
+  renderGrid();
+
+  $("pop-t").textContent = "Новое фото! 🎉";
+  $("pop-i").src = c.s;
+  $("pop-d").textContent = c.n + " — теперь в твоей коллекции!";
+
+  pop.classList.add("open");
+}
+
+function closePop() {
+  pop.classList.remove("open");
+}
+
+/* ТАПЫ */
+
+function doTap(x,y) {
+  if (!started || mod.classList.contains("open") ||
+      pop.classList.contains("open")) return;
+
+  if (en <= 0) {
+    spw("phr",x - 45,y - 30,"Нет энергии ⚡");
+    return;
+  }
+
+  en--;
+
+  const now = Date.now();
+
+  if (now - lastTap < 350) {
+    combo++;
+
+    if (combo >= 18 && !fever) {
+      fever = true;
+      bx.classList.add("fever");
+
+      spw("phr",x - 55,y - 50,"FEVER x2! 🔥");
+
+      setTimeout(() => {
+        fever = false;
+        combo = 0;
+        bx.classList.remove("fever");
+        updUI();
+      },10000);
+    }
+
+  } else {
+    combo = 1;
+  }
+
+  lastTap = now;
+
+  const c = getActive();
+  const pts = c.p * (fever ? 2 : 1);
+
+  bx.classList.add("tap");
+  setTimeout(() => bx.classList.remove("tap"),80);
+
+  if (navigator.vibrate) {
+    navigator.vibrate(12);
+  }
+
+  if (Math.random() < .14) {
+    spw(
+      "phr",
+      Math.min(Math.max(x - 45,15),window.innerWidth - 135),
+      Math.max(y - 45,65),
+      phrases[Math.floor(Math.random() * phrases.length)]
+    );
+  }
+
+  addPoints(pts,x,y);
+}
+
+/* БОНУСЫ */
+
+function bonus(pts,em,txt) {
+  if (!started || mod.classList.contains("open") ||
+      pop.classList.contains("open")) return;
+
+  const r = bx.getBoundingClientRect();
+
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+
+  spw("phr",cx - 45,r.top - 10,txt);
+
+  for (let i=0;i<6;i++) {
+    setTimeout(() => {
+      spw(
+        "prt",
+        cx + (Math.random() - .5) * 160,
+        cy + (Math.random() - .5) * 140,
+        em
+      );
+    },i * 50);
+  }
+
+  addPoints(pts,cx,cy);
+}
+
+/* ЭНЕРГИЯ */
+
+function fillEnergy() {
+  if (enCd > 0) return;
+
+  en = 500;
+  enCd = 30;
+
+  updUI();
+  save();
+
+  ebtn.disabled = true;
+
+  const timer = setInterval(() => {
+    enCd--;
+
+    ebtn.textContent =
+      enCd > 0 ? "⏳ " + enCd + "с" : "⚡ Энергия";
+
+    if (enCd <= 0) {
+      clearInterval(timer);
+      ebtn.disabled = false;
+    }
+  },1000);
+}
+
+/* ВОССТАНОВЛЕНИЕ ЭНЕРГИИ */
+
+setInterval(() => {
+  if (en < 500) {
+    en = Math.min(500,en + 2);
+    updUI();
+    save();
+  }
+},1000);
+
+/* КОЛЛЕКЦИЯ */
+
+function openCol() {
+  renderGrid();
+  mod.classList.add("open");
+}
+
+function closeCol() {
+  mod.classList.remove("open");
+}
+
+function renderGrid() {
+  const all = [basePic,...cards];
+
+  $("col-t").textContent =
+    "Коллекция: " + (unl.length + 1) +
+    " / " + all.length + " 💖";
+
+  gd.innerHTML = "";
+
+  all.forEach(c => {
+    const ok = c.id === 0 || unl.includes(c.id);
+
+    const d = document.createElement("div");
+
+    d.className =
+      "crd " + c.r +
+      (ok ? "" : " lck") +
+      (selId === c.id ? " sel" : "");
+
+    const im = document.createElement("img");
+    im.src = c.s;
+    im.alt = c.n;
+
+    d.appendChild(im);
+
+    if (ok) {
+      const tag = document.createElement("div");
+
+      tag.className = "rtag";
+      tag.textContent = c.n;
+
+      d.appendChild(tag);
+
+      d.addEventListener("click",() => {
+        selId = c.id;
+        save();
+        applyActive();
+        closeCol();
+      });
+
+    } else {
+      const ov = document.createElement("div");
+
+      ov.className = "lck-ov";
+      ov.textContent = "🔒\n" + c.n + "\n(" + c.ch + ")";
+
+      d.appendChild(ov);
+    }
+
+    gd.appendChild(d);
+  });
+}
+
+/* МОБИЛЬНОЕ УПРАВЛЕНИЕ */
+
+bx.addEventListener("pointerdown",e => {
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+
+  e.preventDefault();
+  doTap(e.clientX,e.clientY);
+});
+
+/* ЗАКРЫТИЕ ОКОН */
+
+mod.addEventListener("click",e => {
+  if (e.target === mod) closeCol();
+});
+
+pop.addEventListener("click",e => {
+  if (e.target === pop) closePop();
+});
+
+/* ЗАПУСК */
+
+load();
+applyActive();
+updUI();
+
+</script>
+</body>
+</html>
