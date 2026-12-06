@@ -1,208 +1,894 @@
- <!DOCTYPE html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Tap Collection</title>
-  <style>
-    :root { --bg1: #ffe6f0; --bg2: #ffd1e3; --ac: #ff69b4; --ac2: #ff85c0; --tx: #d63384; --cd: rgba(255,255,255,0.92); --md: #fff0f6; }
-    body.t1 { --bg1: #f3e8ff; --bg2: #e2c6ff; --ac: #a855f7; --ac2: #c084fc; --tx: #7e22ce; --md: #f8f0ff; }
-    body.t2 { --bg1: #fff0e5; --bg2: #ffd8be; --ac: #fb7185; --ac2: #fda4af; --tx: #e11d48; --md: #fff5ee; }
-    body.t3 { --bg1: #e6fff5; --bg2: #c2f5e1; --ac: #10b981; --ac2: #34d399; --tx: #047857; --md: #f0fdf8; }
-    body.t4 { --bg1: #1a1226; --bg2: #2b193d; --ac: #ec4899; --ac2: #f472b6; --tx: #f9a8d4; --cd: rgba(43,25,61,0.92); --md: #261636; }
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-    body { font-family: -apple-system, sans-serif; background: linear-gradient(135deg, var(--bg1), var(--bg2)); height: 100dvh; overflow: hidden; display: flex; justify-content: center; align-items: center; transition: 0.4s; }
-    .top { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; z-index: 20; pointer-events: none; }
-    .grp { display: flex; gap: 8px; pointer-events: auto; }
-    .ibtn { width: 42px; height: 42px; border-radius: 50%; background: var(--cd); border: 2px solid var(--ac2); font-size: 19px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.12); display: flex; align-items: center; justify-content: center; }
-    .ibtn:active { transform: scale(0.9); }
-    #start { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; background: linear-gradient(180deg, var(--bg1), var(--bg2)); z-index: 40; transition: 0.4s; }
-    #start.hid { opacity: 0; transform: scale(1.05); pointer-events: none; display: none; }
-    .cov { width: 86%; max-width: 340px; max-height: 54dvh; border-radius: 24px; border: 4px solid #fff; box-shadow: 0 12px 30px rgba(255,105,180,0.35); margin-bottom: 24px; object-fit: cover; }
-    .sbtn { background: linear-gradient(45deg, var(--ac), var(--ac2)); color: #fff; font-size: 22px; font-weight: bold; padding: 15px 40px; border: 3px solid #fff; border-radius: 50px; box-shadow: 0 8px 20px rgba(255,105,180,0.45); animation: pls 1.8s infinite; cursor: pointer; position: relative; z-index: 45; }
-    @keyframes pls { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-    #game { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; padding: 12px; }
-    .stats { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
-    .cnt { background: var(--cd); color: var(--tx); font-size: 16px; font-weight: bold; padding: 6px 16px; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
-    .pw { width: 76vw; max-width: 280px; margin-bottom: 10px; text-align: center; }
-    .pt { font-size: 12px; font-weight: bold; color: var(--tx); margin-bottom: 4px; }
-    .pb { width: 100%; height: 9px; background: rgba(255,255,255,0.65); border-radius: 10px; overflow: hidden; border: 1px solid var(--ac2); }
-    .pf { height: 100%; width: 0%; background: linear-gradient(90deg, var(--ac), var(--ac2)); transition: 0.2s; }
-    .pf.en { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
-    .pbox { position: relative; width: 66vw; height: 66vw; max-width: 250px; max-height: 250px; border-radius: 26px; overflow: hidden; border: 4px solid #fff; box-shadow: 0 10px 28px rgba(0,0,0,0.15); touch-action: none; transition: transform 0.1s, box-shadow 0.2s, border-color 0.2s; cursor: pointer; }
-    .pbox.tap { transform: scale(0.93); }
-    .pbox.r-rare { border-color: #3b82f6; box-shadow: 0 0 22px rgba(59,130,246,0.55); }
-    .pbox.r-epic { border-color: #a855f7; box-shadow: 0 0 24px rgba(168,85,247,0.65); }
-    .pbox.r-leg { border-color: #eab308; box-shadow: 0 0 28px rgba(234,179,8,0.8); }
-    .pbox.fever { border-color: #ef4444 !important; box-shadow: 0 0 32px #f97316 !important; }
-    .pbox img, .crd img, .pop-img img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-    .badge { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.65); color: #fff; font-size: 11px; font-weight: bold; padding: 3px 9px; border-radius: 12px; }
-    .act { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; justify-content: center; max-width: 340px; }
-    .abtn { background: var(--cd); color: var(--tx); border: 2px solid var(--ac2); border-radius: 16px; padding: 8px 10px; font-size: 12px; font-weight: bold; cursor: pointer; }
-    .abtn:active { transform: scale(0.92); }
-    .abtn:disabled { opacity: 0.5; }
-    #mod, #pop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; padding: 14px; z-index: 50; }
-    #mod.open, #pop.open { display: flex; }
-    .mbox { background: var(--md); border: 3px solid #fff; border-radius: 26px; padding: 18px; width: 100%; max-width: 370px; box-shadow: 0 15px 40px rgba(0,0,0,0.3); text-align: center; position: relative; max-height: 85dvh; overflow-y: auto; }
-    .mt { color: var(--tx); font-size: 18px; font-weight: bold; margin-bottom: 6px; }
-    .chances { background: var(--cd); color: var(--tx); font-size: 11px; font-weight: bold; padding: 5px 10px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--ac2); display: inline-block; }
-    .cls { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 50%; border: none; background: var(--cd); color: var(--tx); font-weight: bold; cursor: pointer; }
-    .grd { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .crd { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; border: 3px solid #fff; background: var(--cd); cursor: pointer; }
-    .crd.sel { transform: scale(1.04); box-shadow: 0 0 12px var(--ac); }
-    .crd.rare { border-color: #3b82f6; }
-    .crd.epic { border-color: #a855f7; }
-    .crd.leg { border-color: #eab308; }
-    .crd.lck img { filter: blur(9px) brightness(0.6); }
-    .lck-ov { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #fff; font-weight: bold; font-size: 10px; text-shadow: 0 1px 4px rgba(0,0,0,0.7); white-space: pre-line; }
-    .rtag { position: absolute; bottom: 3px; left: 3px; right: 3px; font-size: 9px; font-weight: bold; color: #fff; border-radius: 6px; padding: 1px 0; }
-    .rare .rtag { background: rgba(59,130,246,0.85); }
-    .epic .rtag { background: rgba(168,85,247,0.85); }
-    .leg .rtag { background: rgba(234,179,8,0.9); }
-    .pop-img { width: 180px; height: 180px; margin: 10px auto; border-radius: 20px; overflow: hidden; border: 4px solid #fff; }
-    .prt, .phr { position: fixed; pointer-events: none; animation: up 1s ease-out forwards; z-index: 65; }
-    .prt { font-size: 20px; font-weight: bold; color: var(--tx); text-shadow: 0 1px 4px #fff; }
-    .phr { background: var(--cd); color: var(--tx); font-size: 14px; font-weight: bold; padding: 5px 12px; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.15); white-space: nowrap; }
-    @keyframes up { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-75px) scale(1.25); } }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Tap Collection</title>
+
+<style>
+:root {
+  --bg1:#ffe6f0;
+  --bg2:#ffd1e3;
+  --ac:#ff69b4;
+  --ac2:#ff85c0;
+  --tx:#d63384;
+  --cd:rgba(255,255,255,.92);
+  --md:#fff0f6;
+}
+
+body.t1 {
+  --bg1:#f3e8ff;--bg2:#e2c6ff;
+  --ac:#a855f7;--ac2:#c084fc;
+  --tx:#7e22ce;--md:#f8f0ff;
+}
+body.t2 {
+  --bg1:#fff0e5;--bg2:#ffd8be;
+  --ac:#fb7185;--ac2:#fda4af;
+  --tx:#e11d48;--md:#fff5ee;
+}
+body.t3 {
+  --bg1:#e6fff5;--bg2:#c2f5e1;
+  --ac:#10b981;--ac2:#34d399;
+  --tx:#047857;--md:#f0fdf8;
+}
+body.t4 {
+  --bg1:#1a1226;--bg2:#2b193d;
+  --ac:#ec4899;--ac2:#f472b6;
+  --tx:#f9a8d4;--cd:rgba(43,25,61,.92);
+  --md:#261636;
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body {
+  font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,var(--bg1),var(--bg2));
+  min-height:100dvh;
+  overflow:hidden;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  transition:.4s;
+}
+
+button { font-family:inherit; cursor:pointer; }
+
+.top {
+  position:fixed;
+  top:12px;
+  left:12px;
+  right:12px;
+  display:flex;
+  justify-content:space-between;
+  z-index:20;
+  pointer-events:none;
+}
+
+.grp {
+  display:flex;
+  gap:8px;
+  pointer-events:auto;
+}
+
+.top > button { pointer-events:auto; }
+
+.ibtn {
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  background:var(--cd);
+  border:2px solid var(--ac2);
+  font-size:19px;
+  box-shadow:0 4px 12px #0002;
+}
+
+#start {
+  position:fixed;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  background:linear-gradient(180deg,var(--bg1),var(--bg2));
+  z-index:40;
+}
+
+#start.hid {
+  display:none;
+}
+
+.cov {
+  width:86%;
+  max-width:340px;
+  max-height:54dvh;
+  border-radius:24px;
+  border:4px solid white;
+  box-shadow:0 12px 30px #ff69b459;
+  margin-bottom:24px;
+  object-fit:cover;
+}
+
+.sbtn {
+  background:linear-gradient(45deg,var(--ac),var(--ac2));
+  color:white;
+  font-size:22px;
+  font-weight:bold;
+  padding:15px 40px;
+  border:3px solid white;
+  border-radius:50px;
+  box-shadow:0 8px 20px #ff69b473;
+  animation:pulse 1.8s infinite;
+}
+
+@keyframes pulse {
+  0%,100% {transform:scale(1)}
+  50% {transform:scale(1.06)}
+}
+
+#game {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  padding:12px;
+}
+
+.stats {
+  display:flex;
+  gap:8px;
+  margin-bottom:10px;
+}
+
+.cnt {
+  background:var(--cd);
+  color:var(--tx);
+  font-size:15px;
+  font-weight:bold;
+  padding:7px 14px;
+  border-radius:20px;
+  box-shadow:0 4px 10px #0001;
+}
+
+.pw {
+  width:76vw;
+  max-width:280px;
+  margin-bottom:10px;
+  text-align:center;
+}
+
+.pt {
+  font-size:12px;
+  font-weight:bold;
+  color:var(--tx);
+  margin-bottom:4px;
+}
+
+.pb {
+  width:100%;
+  height:9px;
+  background:#ffffffa6;
+  border-radius:10px;
+  overflow:hidden;
+  border:1px solid var(--ac2);
+}
+
+.pf {
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--ac),var(--ac2));
+  transition:.2s;
+}
+
+.pf.en {
+  background:linear-gradient(90deg,#f59e0b,#fbbf24);
+}
+
+.pbox {
+  position:relative;
+  width:66vw;
+  height:66vw;
+  max-width:250px;
+  max-height:250px;
+  border-radius:26px;
+  overflow:hidden;
+  border:4px solid white;
+  box-shadow:0 10px 28px #0003;
+  touch-action:manipulation;
+  cursor:pointer;
+  transition:transform .1s;
+}
+
+.pbox.tap { transform:scale(.93); }
+
+.pbox.r-rare { border-color:#3b82f6; }
+.pbox.r-epic { border-color:#a855f7; }
+.pbox.r-leg { border-color:#eab308; }
+
+.pbox.fever {
+  border-color:#ef4444;
+  box-shadow:0 0 32px #f97316;
+}
+
+.pbox img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  pointer-events:none;
+}
+
+.badge {
+  position:absolute;
+  top:8px;
+  right:8px;
+  background:#000a;
+  color:white;
+  font-size:11px;
+  font-weight:bold;
+  padding:4px 9px;
+  border-radius:12px;
+}
+
+.act {
+  display:flex;
+  gap:6px;
+  margin-top:12px;
+  flex-wrap:wrap;
+  justify-content:center;
+  max-width:340px;
+}
+
+.abtn {
+  background:var(--cd);
+  color:var(--tx);
+  border:2px solid var(--ac2);
+  border-radius:16px;
+  padding:9px 10px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.abtn:disabled { opacity:.5; }
+
+#mod,#pop {
+  position:fixed;
+  inset:0;
+  background:#0008;
+  backdrop-filter:blur(4px);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  padding:14px;
+  z-index:50;
+}
+
+#mod.open,#pop.open { display:flex; }
+
+.mbox {
+  background:var(--md);
+  border:3px solid white;
+  border-radius:26px;
+  padding:18px;
+  width:100%;
+  max-width:370px;
+  text-align:center;
+  position:relative;
+  max-height:85dvh;
+  overflow-y:auto;
+}
+
+.mt {
+  color:var(--tx);
+  font-size:18px;
+  font-weight:bold;
+  margin-bottom:12px;
+}
+
+.chances {
+  background:var(--cd);
+  color:var(--tx);
+  font-size:11px;
+  font-weight:bold;
+  padding:7px;
+  border-radius:12px;
+  margin-bottom:12px;
+  border:1px solid var(--ac2);
+}
+
+.cls {
+  position:absolute;
+  top:10px;
+  right:10px;
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  border:none;
+  background:var(--cd);
+  color:var(--tx);
+  font-weight:bold;
+}
+
+.grd {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+}
+
+.crd {
+  position:relative;
+  aspect-ratio:1;
+  border-radius:14px;
+  overflow:hidden;
+  border:3px solid white;
+  background:var(--cd);
+}
+
+.crd img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.crd.sel { box-shadow:0 0 12px var(--ac); }
+
+.crd.rare { border-color:#3b82f6; }
+.crd.epic { border-color:#a855f7; }
+.crd.leg { border-color:#eab308; }
+
+.crd.lck img {
+  filter:blur(8px) brightness(.5);
+}
+
+.lck-ov {
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  color:white;
+  font-weight:bold;
+  font-size:10px;
+  text-shadow:0 1px 4px black;
+}
+
+.rtag {
+  position:absolute;
+  bottom:3px;
+  left:3px;
+  right:3px;
+  font-size:9px;
+  font-weight:bold;
+  color:white;
+  border-radius:6px;
+  padding:3px 0;
+}
+
+.rare .rtag { background:#3b82f6; }
+.epic .rtag { background:#a855f7; }
+.leg .rtag { background:#ca9700; }
+
+.pop-img {
+  width:180px;
+  height:180px;
+  margin:10px auto;
+  border-radius:20px;
+  overflow:hidden;
+  border:4px solid white;
+}
+
+.pop-img img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.prt,.phr {
+  position:fixed;
+  pointer-events:none;
+  animation:up 1s forwards;
+  z-index:65;
+}
+
+.prt {
+  font-size:20px;
+  font-weight:bold;
+  color:var(--tx);
+}
+
+.phr {
+  background:var(--cd);
+  color:var(--tx);
+  font-size:14px;
+  font-weight:bold;
+  padding:5px 12px;
+  border-radius:12px;
+  white-space:nowrap;
+}
+
+@keyframes up {
+  to {
+    opacity:0;
+    transform:translateY(-75px) scale(1.25);
+  }
+}
+</style>
 </head>
+
 <body>
-  <div class="top">
-    <div class="grp">
-      <button class="ibtn" onclick="openHome()">🏠</button>
-      <button class="ibtn" onclick="openCol()">🎀</button>
-    </div>
-    <button class="ibtn" onclick="nextTheme()">🎨</button>
+
+<div class="top">
+  <div class="grp">
+    <button class="ibtn" onclick="openHome()">🏠</button>
+    <button class="ibtn" onclick="openCol()">🎀</button>
   </div>
-  <div id="start">
-    <img class="cov" src="file_00000000694c81f4938245a4c06d0413.png" alt="Cover">
-    <button class="sbtn" onclick="startGame()">Start Game</button>
+  <button class="ibtn" onclick="nextTheme()">🎨</button>
+</div>
+
+<div id="start">
+  <img class="cov" src="file_00000000694c81f4938245a4c06d0413.png" alt="Cover">
+  <button class="sbtn" onclick="startGame()">Start Game</button>
+</div>
+
+<div id="game">
+
+  <div class="stats">
+    <div class="cnt">Taps: <span id="sc">0</span> ✨</div>
+    <div class="cnt" id="pwr-tag">+1 / tap</div>
   </div>
-  <div id="game">
-    <div class="stats">
-      <div class="cnt">Taps: <span id="sc">0</span> ✨</div>
-      <div class="cnt" id="pwr-tag">+1 / tap</div>
-    </div>
-    <div class="pw">
-      <div class="pt" id="pt">Next photo: 0 / 250 🎁</div>
-      <div class="pb"><div class="pf" id="pf"></div></div>
-    </div>
-    <div class="pw">
-      <div class="pt" id="et">Energy: 500 / 500 ⚡</div>
-      <div class="pb"><div class="pf en" id="ef"></div></div>
-    </div>
-    <div class="pbox" id="bx">
-      <img id="mimg" src="IMG_20261206_195406.png" alt="Tap">
-      <div class="badge" id="bdg">Starter</div>
-    </div>
-    <div class="act">
-      <button class="abtn" onclick="bonus(10,'🌸','Yummy! 🌸')">🌸 Flower (+10)</button>
-      <button class="abtn" onclick="bonus(25,'🍓','So sweet! 🍓')">🍓 Treat (+25)</button>
-      <button class="abtn" id="ebtn" onclick="fillEnergy()">⚡ Energy</button>
-    </div>
+
+  <div class="pw">
+    <div class="pt" id="pt">Next photo: 0 / 250 🎁</div>
+    <div class="pb"><div class="pf" id="pf"></div></div>
   </div>
-  <div id="mod">
-    <div class="mbox">
-      <button class="cls" onclick="closeCol()">✕</button>
-      <div class="mt" id="col-t">Collection: 0 / 10 💖</div>
-      <div class="chances">Chances: 🔵 60% &nbsp;|&nbsp; 🟣 30% &nbsp;|&nbsp; 🟡 10%</div>
-      <div class="grd" id="gd"></div>
-    </div>
+
+  <div class="pw">
+    <div class="pt" id="et">Energy: 500 / 500 ⚡</div>
+    <div class="pb"><div class="pf en" id="ef"></div></div>
   </div>
-  <div id="pop">
-    <div class="mbox">
-      <div class="mt" id="pop-t">New Photo! 🎉</div>
-      <div class="pop-img" id="pop-box"><img id="pop-i" src="" alt="Drop"></div>
-      <div class="pt" id="pop-d" style="margin-bottom:12px;"></div>
-      <button class="sbtn" style="font-size:16px;padding:10px 28px;" onclick="closePop()">Awesome! 💖</button>
-    </div>
+
+  <div class="pbox" id="bx">
+    <img id="mimg" src="IMG_20261206_195406.png" alt="Tap">
+    <div class="badge" id="bdg">Starter</div>
   </div>
-  <script>
-    var basePic = { id: 0, s: 'IMG_20261206_195406.png', r: 'base', p: 1, n: 'Starter', ch: '' };
-    var cards = new Array(
-      { id: 1, s: 'IMG_20261206_195421.jpg', r: 'rare', p: 1, n: 'Rare 🔵', ch: '60%' },
-      { id: 2, s: 'IMG_20261206_195258.jpg', r: 'rare', p: 1, n: 'Rare 🔵', ch: '60%' },
-      { id: 3, s: 'file_000000007e2c81f48e0c06d725e3af4e.png', r: 'rare', p: 1, n: 'Rare 🔵', ch: '60%' },
-save();
-updUI();
-if (x && y) spw('prt', x - 12, y - 24, (fever ? '🔥+' : '+') + pts);
+
+  <div class="act">
+    <button class="abtn" onclick="bonus(10,'🌸','Yummy! 🌸')">🌸 Flower (+10)</button>
+    <button class="abtn" onclick="bonus(25,'🍓','So sweet! 🍓')">🍓 Treat (+25)</button>
+    <button class="abtn" id="ebtn" onclick="fillEnergy()">⚡ Energy</button>
+  </div>
+
+</div>
+
+<div id="mod">
+  <div class="mbox">
+    <button class="cls" onclick="closeCol()">✕</button>
+    <div class="mt" id="col-t">Collection: 0 / 10 💖</div>
+    <div class="chances">
+      Chances: 🔵 60% | 🟣 30% | 🟡 10%
+    </div>
+    <div class="grd" id="gd"></div>
+  </div>
+</div>
+
+<div id="pop">
+  <div class="mbox">
+    <div class="mt" id="pop-t">New Photo! 🎉</div>
+    <div class="pop-img">
+      <img id="pop-i" src="" alt="Drop">
+    </div>
+    <div class="pt" id="pop-d"></div>
+    <button class="sbtn" style="font-size:16px;padding:10px 28px" onclick="closePop()">Awesome! 💖</button>
+  </div>
+</div>
+
+<script>
+const SAVE_KEY = "tapCollectionSave";
+
+const basePic = {
+  id:0,
+  s:"IMG_20261206_195406.png",
+  r:"base",
+  p:1,
+  n:"Starter",
+  ch:""
+};
+
+// Placeholder images for missing photo files.
+// Replace these paths with your own photos whenever you want.
+function placeholder(color, number) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="${color}"/>
+      <stop offset="1" stop-color="#fff0f6"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#g)"/>
+  <text x="200" y="185" text-anchor="middle" font-size="90">🎀</text>
+  <text x="200" y="260" text-anchor="middle" font-size="35" fill="#ffffff" font-family="Arial">PHOTO ${number}</text>
+  </svg>`;
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
 }
-function spw(c, x, y, t) {
-var e = document.createElement('div'); e.className = c; e.textContent = t;
-e.style.left = x + 'px'; e.style.top = y + 'px';
-document.body.appendChild(e); setTimeout(function() { e.remove(); }, 1000);
+
+const cards = [
+  {id:1,s:"IMG_20261206_195421.jpg",r:"rare",p:1,n:"Rare 🔵",ch:"60%"},
+  {id:2,s:"IMG_20261206_195258.jpg",r:"rare",p:1,n:"Rare 🔵",ch:"60%"},
+  {id:3,s:"file_000000007e2c81f48e0c06d725e3af4e.png",r:"rare",p:1,n:"Rare 🔵",ch:"60%"},
+  {id:4,s:placeholder("#60a5fa",4),r:"rare",p:1,n:"Rare 🔵",ch:"60%"},
+  {id:5,s:placeholder("#3b82f6",5),r:"rare",p:1,n:"Rare 🔵",ch:"60%"},
+  {id:6,s:placeholder("#93c5fd",6),r:"rare",p:1,n:"Rare 🔵",ch:"60%"},
+  {id:7,s:placeholder("#c084fc",7),r:"epic",p:2,n:"Epic 🟣",ch:"30%"},
+  {id:8,s:placeholder("#a855f7",8),r:"epic",p:2,n:"Epic 🟣",ch:"30%"},
+  {id:9,s:placeholder("#d8b4fe",9),r:"epic",p:2,n:"Epic 🟣",ch:"30%"},
+  {id:10,s:placeholder("#eab308",10),r:"leg",p:3,n:"Legendary 🟡",ch:"10%"}
+];
+
+let score=0;
+let progress=0;
+let en=500;
+let combo=0;
+let lastTap=0;
+let fever=false;
+let enCd=0;
+let selId=0;
+let theme=0;
+let unl=[0];
+
+const bx=document.getElementById("bx");
+const gd=document.getElementById("gd");
+const mod=document.getElementById("mod");
+const pop=document.getElementById("pop");
+const ebtn=document.getElementById("ebtn");
+
+const phrases=[
+  "Cute! 💖","Amazing! ✨","Lovely! 🌸",
+  "Wonderful! 💕","So cute! 🎀"
+];
+
+function getActive() {
+  return [basePic,...cards].find(c=>c.id===selId)||basePic;
 }
-function doTap(x, y) {
-if (en <= 0) { spw('phr', x - 45, y - 30, 'No energy ⚡'); return; }
-en--;
-var now = Date.now();
-if (now - lastTap < 350) {
-combo++;
-if (combo >= 18 && !fever) {
-fever = true;
-spw('phr', x - 55, y - 50, 'FEVER x2! 🔥');
-setTimeout(function() { fever = false; combo = 0; applyActive(); }, 10000);
+
+function save() {
+  try {
+    localStorage.setItem(SAVE_KEY,JSON.stringify({
+      score,progress,en,selId,unl,theme
+    }));
+  } catch(e) {}
 }
-} else { combo = 1; }
-lastTap = now;
-var c = getActive();
-var pts = c.p * (fever ? 2 : 1);
-bx.classList.add('tap');
-setTimeout(function() { bx.classList.remove('tap'); }, 80);
-if (navigator.vibrate) navigator.vibrate(12);
-if (Math.random() < 0.14) spw('phr', Math.min(Math.max(x - 45, 15), window.innerWidth - 135), Math.max(y - 45, 65), phr.at(Math.floor(Math.random() * phr.length)));
-addPoints(pts, x, y);
+
+function load() {
+  try {
+    const data=JSON.parse(localStorage.getItem(SAVE_KEY));
+    if(!data) return;
+
+    score=Number(data.score)||0;
+    progress=Number(data.progress)||0;
+    en=Math.min(500,Math.max(0,Number(data.en)||0));
+    selId=Number(data.selId)||0;
+    unl=Array.isArray(data.unl)?data.unl:[0];
+    theme=Number(data.theme)||0;
+
+    unl=[...new Set([0,...unl.filter(id=>
+      cards.some(c=>c.id===id)
+    )])];
+
+    if(!unl.includes(selId)) selId=0;
+  } catch(e) {}
 }
-function bonus(pts, em, txt) {
-var r = bx.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-spw('phr', cx - 45, r.top - 10, txt);
-for (var i = 0; i < 6; i++) (function(k){ setTimeout(function(){ spw('prt', cx + (Math.random() - 0.5) * 160, cy + (Math.random() - 0.5) * 140, em); }, k * 50); })(i);
-addPoints(pts, cx, cy);
+
+function startGame() {
+  document.getElementById("start").classList.add("hid");
+  updUI();
 }
+
+function openHome() {
+  mod.classList.remove("open");
+  pop.classList.remove("open");
+  document.getElementById("start").classList.remove("hid");
+}
+
+function nextTheme() {
+  theme=(theme+1)%5;
+  document.body.className=theme===0?"":"t"+theme;
+  save();
+}
+
+function openCol() {
+  renderGrid();
+  mod.classList.add("open");
+}
+
+function closeCol() {
+  mod.classList.remove("open");
+}
+
+function closePop() {
+  pop.classList.remove("open");
+}
+
+function updUI() {
+  document.getElementById("sc").textContent=score;
+  document.getElementById("pt").textContent=
+    "Next photo: "+progress+" / 250 🎁";
+
+  document.getElementById("pf").style.width=
+    (progress/250*100)+"%";
+
+  document.getElementById("et").textContent=
+    "Energy: "+en+" / 500 ⚡";
+
+  document.getElementById("ef").style.width=
+    (en/500*100)+"%";
+
+  const c=getActive();
+
+  document.getElementById("pwr-tag").textContent=
+    "+"+c.p+" / tap";
+
+  document.getElementById("mimg").src=c.s;
+  document.getElementById("bdg").textContent=c.n;
+
+  applyActive();
+}
+
+function applyActive() {
+  const c=getActive();
+
+  bx.classList.remove("r-rare","r-epic","r-leg","fever");
+
+  if(c.r==="rare") bx.classList.add("r-rare");
+  if(c.r==="epic") bx.classList.add("r-epic");
+  if(c.r==="leg") bx.classList.add("r-leg");
+
+  if(fever) bx.classList.add("fever");
+}
+
+function spw(cls,x,y,text) {
+  const el=document.createElement("div");
+  el.className=cls;
+  el.textContent=text;
+  el.style.left=x+"px";
+  el.style.top=y+"px";
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1000);
+}
+
+function addPoints(points,x,y) {
+  score+=points;
+  progress+=points;
+
+  while(progress>=250) {
+    progress-=250;
+    dropCard();
+  }
+
+  save();
+  updUI();
+
+  if(x!=null && y!=null) {
+    spw("prt",x-12,y-24,(fever?"🔥 +":"+")+points);
+  }
+}
+
+function getRandomCard() {
+  const roll=Math.random()*100;
+
+  let rarity;
+
+  if(roll<60) rarity="rare";
+  else if(roll<90) rarity="epic";
+  else rarity="leg";
+
+  const available=cards.filter(c=>
+    c.r===rarity && !unl.includes(c.id)
+  );
+
+  if(available.length) {
+    return available[Math.floor(Math.random()*available.length)];
+  }
+
+  const remaining=cards.filter(c=>!unl.includes(c.id));
+
+  if(!remaining.length) return null;
+
+  return remaining[Math.floor(Math.random()*remaining.length)];
+}
+
+function dropCard() {
+  const card=getRandomCard();
+
+  if(!card) {
+    spw("phr",window.innerWidth/2-65,100,"Collection complete! 👑");
+    return;
+  }
+
+  unl.push(card.id);
+  save();
+
+  document.getElementById("pop-t").textContent="New Photo! 🎉";
+  document.getElementById("pop-i").src=card.s;
+  document.getElementById("pop-d").textContent=
+    card.n+" — New photo unlocked!";
+
+  pop.classList.add("open");
+}
+
+function doTap(x,y) {
+  if(en<=0) {
+    spw("phr",x-45,y-30,"No energy ⚡");
+    return;
+  }
+
+  en--;
+
+  const now=Date.now();
+
+  if(now-lastTap<350) {
+    combo++;
+
+    if(combo>=18 && !fever) {
+      fever=true;
+      applyActive();
+
+      spw("phr",x-55,y-50,"FEVER x2! 🔥");
+
+      setTimeout(()=>{
+        fever=false;
+        combo=0;
+        applyActive();
+      },10000);
+    }
+  } else {
+    combo=1;
+  }
+
+  lastTap=now;
+
+  const c=getActive();
+  const pts=c.p*(fever?2:1);
+
+  bx.classList.add("tap");
+  setTimeout(()=>bx.classList.remove("tap"),80);
+
+  if(navigator.vibrate) navigator.vibrate(12);
+
+  if(Math.random()<0.14) {
+    const phrase=phrases[
+      Math.floor(Math.random()*phrases.length)
+    ];
+
+    spw("phr",Math.max(15,x-45),Math.max(65,y-45),phrase);
+  }
+
+  addPoints(pts,x,y);
+}
+
+function bonus(points,emoji,message) {
+  const r=bx.getBoundingClientRect();
+  const x=r.left+r.width/2;
+  const y=r.top+r.height/2;
+
+  spw("phr",x-45,r.top-10,message);
+
+  for(let i=0;i<6;i++) {
+    setTimeout(()=>{
+      spw("prt",
+        x+(Math.random()-.5)*160,
+        y+(Math.random()-.5)*140,
+        emoji
+      );
+    },i*50);
+  }
+
+  addPoints(points*(fever?2:1),x,y);
+}
+
 function fillEnergy() {
-if (enCd > 0) return;
-en = 500; updUI();
-enCd = 30; ebtn.disabled = true;
-var t = setInterval(function() {
-enCd--;
-ebtn.textContent = enCd > 0 ? '⏳ ' + enCd + 's' : '⚡ Energy';
-if (enCd <= 0) { clearInterval(t); ebtn.disabled = false; }
-}, 1000);
+  if(enCd>0) return;
+
+  en=500;
+  enCd=30;
+
+  updUI();
+  ebtn.disabled=true;
+
+  const timer=setInterval(()=>{
+    enCd--;
+
+    ebtn.textContent=enCd>0?
+      "⏳ "+enCd+"s":"⚡ Energy";
+
+    if(enCd<=0) {
+      clearInterval(timer);
+      ebtn.disabled=false;
+    }
+  },1000);
 }
-setInterval(function() { if (en < 500) { en = Math.min(500, en + 2); updUI(); } }, 1000);
+
 function renderGrid() {
-document.getElementById('col-t').textContent = 'Collection: ' + unl.length + ' / 10 ' + (unl.length === 10 ? '👑' : '💖');
-gd.innerHTML = '';
-var all = new Array(basePic).concat(cards);
-all.forEach(function(c) {
-var ok = c.id === 0 || unl.indexOf(c.id) !== -1;
-var d = document.createElement('div');
-d.className = 'crd ' + c.r + (ok ? '' : ' lck') + (selId === c.id ? ' sel' : '');
-var im = document.createElement('img');
-im.src = c.s;
-d.appendChild(im);
-if (ok) {
-var tg = document.createElement('div');
-tg.className = 'rtag';
-tg.textContent = c.n;
-d.appendChild(tg);
-d.onclick = function() { selId = c.id; save(); applyActive(); closeCol(); };
-} else {
-var ov = document.createElement('div');
-ov.className = 'lck-ov';
-ov.textContent = '🔒\n' + c.n + '\n(' + c.ch + ')';
-d.appendChild(ov);
+  document.getElementById("col-t").textContent=
+    "Collection: "+unl.length+" / 10 "+
+    (unl.length===10?"👑":"💖");
+
+  gd.innerHTML="";
+
+  [basePic,...cards].forEach(c=>{
+    const unlocked=unl.includes(c.id);
+
+    const d=document.createElement("div");
+
+    d.className="crd "+c.r+
+      (unlocked?"":" lck")+
+      (selId===c.id?" sel":"");
+
+    const img=document.createElement("img");
+    img.src=c.s;
+    d.appendChild(img);
+
+    if(unlocked) {
+      const tag=document.createElement("div");
+      tag.className="rtag";
+      tag.textContent=c.n;
+      d.appendChild(tag);
+
+      d.onclick=()=>{
+        selId=c.id;
+        save();
+        updUI();
+        closeCol();
+      };
+    } else {
+      const overlay=document.createElement("div");
+      overlay.className="lck-ov";
+      overlay.textContent="🔒\n"+c.n+"\n("+c.ch+")";
+      d.appendChild(overlay);
+    }
+
+    gd.appendChild(d);
+  });
 }
-gd.appendChild(d);
+
+// Pointer events work with both touchscreens and mouse.
+bx.addEventListener("pointerdown",function(e) {
+  e.preventDefault();
+  doTap(e.clientX,e.clientY);
 });
-}
-bx.addEventListener('touchstart', function(e) {
-e.preventDefault();
-for (var i = 0; i < e.changedTouches.length; i++) {
-var t = e.changedTouches.item(i);
-if (t) doTap(t.clientX, t.clientY);
-}
-}, { passive: false });
-bx.addEventListener('mousedown', function(e) { doTap(e.clientX, e.clientY); });
-mod.onclick = function(e) { if (e.target === mod) closeCol(); };
+
+mod.addEventListener("click",function(e) {
+  if(e.target===mod) closeCol();
+});
+
+pop.addEventListener("click",function(e) {
+  if(e.target===pop) closePop();
+});
+
+// Automatic energy regeneration.
+setInterval(()=>{
+  if(en<500) {
+    en=Math.min(500,en+2);
+    updUI();
+    save();
+  }
+},1000);
+
+// Restore saved game.
+load();
+
+document.body.className=theme===0?"":"t"+theme;
+
 updUI();
+
+</script>
+</body>
+</html>
